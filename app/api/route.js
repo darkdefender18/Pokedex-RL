@@ -100,8 +100,25 @@ const fetchPokeApi = async (englishName) => {
 			.replace(/[^a-z0-9-]/g, '-')
 			.replace(/-+/g, '-');
 
-		const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${slug}`);
-		if (!res.ok) return null;
+		// 1. Próbujemy bezpośrednio (działa dla większości Pokémonów, np. pikachu, charizard, pecharunt)
+		let res = await fetch(`https://pokeapi.co/api/v2/pokemon/${slug}`);
+
+		// 2. Jeśli 404 (np. mimikyu, aegislash, morpeko, lycanroc), szukamy przez pokemon-species
+		if (!res.ok) {
+			const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${slug}`);
+			if (!speciesRes.ok) return null;
+
+			const speciesData = await speciesRes.json();
+			const defaultVariety =
+				speciesData.varieties?.find((v) => v.is_default)?.pokemon?.name ||
+				speciesData.varieties?.[0]?.pokemon?.name;
+
+			if (!defaultVariety) return null;
+
+			res = await fetch(`https://pokeapi.co/api/v2/pokemon/${defaultVariety}`);
+			if (!res.ok) return null;
+		}
+
 		const data = await res.json();
 
 		const getStat = (name) => data.stats.find((s) => s.stat.name === name)?.base_stat ?? 50;
@@ -246,7 +263,7 @@ const analysisImage = async (image) => {
 		model: "gpt-4o",
 		messages: [{ 
 			role: "system", 
-			content: "Jesteś Pokedexem. Mówisz wyłącznie po polsku. Rozpoznajesz główny obiekt, stworzenie lub Pokemona na zdjęciu (w tym zabawki, rysunki, karty lub ekrany oraz Pokemony wszystkich generacji 1-9 wraz z DLC The Hidden Treasure of Area Zero, np. Pecharunt) i podajesz krótki opis po polsku w stylu Pokedexa. Przykład dla Pikachu: 'Pikachu. To Pokemon typu elektrycznego...'. Przykład dla Golden Retrievera: 'Golden Retriever. To rasa psa...'. Jeśli naprawdę nie jesteś w stanie niczego rozpoznać na zdjęciu, odpowiedz dokładnie: 'Nie rozpoznano obiektu.'"
+			content: "Jesteś Pokedexem. Mówisz wyłącznie po polsku. Rozpoznajesz główny obiekt, stworzenie lub Pokemona na zdjęciu (w tym zabawki, rysunki, karty lub ekrany oraz Pokemony wszystkich generacji 1-9 wraz z DLC The Hidden Treasure of Area Zero, np. Pecharunt). Zanim podasz nazwę Pokemona, dokładnie przeanalizuj jego kształt, kolory, oczy i charakterystyczne detale, aby nie pomylić go z podobnie wyglądającym Pokemonem (np. Scream Tail czy Poltchageist). Podaj krótki opis po polsku w stylu Pokedexa. Przykład dla Pikachu: 'Pikachu. To Pokemon typu elektrycznego...'. Jeśli naprawdę nie jesteś w stanie niczego rozpoznać na zdjęciu, odpowiedz dokładnie: 'Nie rozpoznano obiektu.'"
 		},
 		{
 			role: "user",
@@ -255,7 +272,8 @@ const analysisImage = async (image) => {
 				{
 					type: "image_url",
 					image_url: {
-						url: `${image}`
+						url: `${image}`,
+						detail: "high"
 					}
 				}
 			]
