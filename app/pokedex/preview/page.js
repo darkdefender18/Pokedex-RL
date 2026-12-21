@@ -29,6 +29,43 @@ ChartJS.register(
 const Pokedex = observer(() => {
   const store = useContext(StoreContext)
   const initialized = useRef(false)
+  const audioRef = useRef(null)
+  const audioCtxRef = useRef(null)
+
+  const handlePlay = () => {
+    if (!audioRef.current) return;
+
+    if (!audioCtxRef.current) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = ctx.createMediaElementSource(audioRef.current);
+
+      // Wycięcie basu (efekt małego głośniczka)
+      const highpass = ctx.createBiquadFilter();
+      highpass.type = "highpass";
+      highpass.frequency.value = 380;
+
+      // Lekkie przycięcie góry
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = "lowpass";
+      lowpass.frequency.value = 3400;
+
+      // Podbicie środka (metaliczność)
+      const mid = ctx.createBiquadFilter();
+      mid.type = "peaking";
+      mid.frequency.value = 1600;
+      mid.gain.value = 5;
+
+      source.connect(highpass);
+      highpass.connect(mid);
+      mid.connect(lowpass);
+      lowpass.connect(ctx.destination);
+      audioCtxRef.current = ctx;
+    }
+
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume();
+    }
+  };
 
   useEffect(() => {
 	// Fix so that it doesn't run on first render
@@ -75,11 +112,13 @@ const Pokedex = observer(() => {
 			
 
 			{store.capture.voiceUrl ? 
-			<audio 
-			className="mb-2"
-			src={store.capture.voiceUrl} controls 
-			// autoPlay 
-			// playsInline 
+			<audio
+			  ref={audioRef}
+			  crossOrigin="anonymous"
+			  onPlay={handlePlay}
+			  className="mb-2"
+			  src={store.capture.voiceUrl}
+			  controls
 			/> : <div>
 			<button type="button" className="inline-flex items-center px-4 py-2  leading-6 text-sm shadow rounded-full text-gray-500 bg-gray-200 hover:bg-gray-100 transition ease-in-out duration-150 cursor-not-allowed mb-2" disabled="">
 				<svg className="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
