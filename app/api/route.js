@@ -24,28 +24,26 @@ export async function POST(req) {
 	let image = await cloudinary.uploader.upload(capture.image);
 	let imageDescription = await analysisImage(capture.image);
 
-	if(imageDescription === "No object identified.") {
-		return NextResponse.json({
-			success: true,
-			entry: {
-				object: "Unidentifiable Object",
-				species: "Unknown",
-				approximateWeight: "Unknown",
-				approximateHeight: "Unknown",
-				weight: 0,
-				height: 0,
-				hp: 0,
-				attack: 0,
-				defense: 0,
-				speed: 0,
-				type: "Unknown",
-				description: "No object identified.",
-				voiceJobToken: "/no-object.wav",
-			}
-		}, {
-			status: 200
-		});
-	}
+if (imageDescription === "Nie rozpoznano obiektu.") {
+  return NextResponse.json({
+    success: true,
+    entry: {
+      object: "Nierozpoznany obiekt",
+      species: "Nieznany",
+      approximateWeight: "Nieznana",
+      approximateHeight: "Nieznany",
+      weight: 0,
+      height: 0,
+      hp: 0,
+      attack: 0,
+      defense: 0,
+      speed: 0,
+      type: "Nieznany",
+      description: "Nie rozpoznano obiektu.",
+      voiceJobToken: "/no-object.wav",
+    }
+  }, { status: 200 });
+}
 	// let inference_job_token = await generateVoice(imageDescription)
 	let entry = await generateEntry(imageDescription);
 	let vector = await getEmbedding(imageDescription);
@@ -75,7 +73,7 @@ const generateEntry = async (imageDescription) => {
 		messages: [
 		  {
 			role: "system",
-			content: "You are a Pokedex designed to output JSON. Given a description of an object, you should output a JSON object with the following fields: object, species, approximateWeight, approximateHeight, weight, height, hp, attack, defense, speed, and type. Humans for example would have base health of 100. Another example, if the object is a Golden Retriever, you should output: {object: 'Golden Retriever', species: 'Dog', approximateWeight: '10-20 kg', approximateHeight: '50-60 cm', weight: 15, height:55, hp: 50, attack: 40, defense: 40, speed: 19, type: 'normal'}. Another example for a  {object: 'Magpie', species: 'Bird', approximateWeight: '130 - 270 g', approximateHeight: '37-43 cm', weight: 0.2, height:40, hp: 25, attack: 20, defense: 10, speed: 32, type: 'Flying'} If you are given an object that is not a living creature, plant or lifeform, such as a coffee cup, output the same fields but with type: 'Inanimate'. If you are given a description of a person or human, output species: 'Human' and name: 'Person' and type: 'Normal'. If you are not sure what the attributes are for things like height or speed, it is okay to guess. Some examples, plants can have the type as Grass, with the species being Plant. Fish would have the type of Water with the species being Fish. Try to keep the types to the options avaiable in pokemon." ,
+			content: "Jesteś Pokedexem generującym JSON. Wszystkie wartości tekstowe (object, species, approximateWeight, approximateHeight, type) podawaj wyłącznie po polsku, ale nazwy kluczy JSON zostaw dokładnie takie: object, species, approximateWeight, approximateHeight, weight, height, hp, attack, defense, speed, type. Przykład dla Pikachu: {object: 'Pikachu', species: 'Mysz', approximateWeight: '6 kg', approximateHeight: '40 cm', weight: 6, height: 40, hp: 35, attack: 55, defense: 40, speed: 90, type: 'Elektryczny'}. Przykład dla przedmiotu: type 'Nieożywiony'. Dla człowieka: species 'Człowiek', object 'Człowiek', type 'Normalny'." ,
 		  },
 		  { role: "user", content: imageDescription },
 		],
@@ -184,17 +182,16 @@ const getEmbedding = async (text) => {
 }
 
 const analysisImage = async (image) => {
-	
 	const completion = await openai.chat.completions.create({
 		model: "gpt-4o",
 		messages: [{ 
 			role: "system", 
-			content: "You are a Pokedex. You refer to yourself as a Pokedex. You identify the primary object, creature, or Pokemon in an image (including toys, drawings, cards, or screens) and provide a description of it. Eg. For a picture of Pikachu, you would say: 'Pikachu. It is an Electric-type Pokemon...'. For a Golden Retriever, you would say: 'Golden Retriever. It is a type of dog species...'. If you truly cannot identify anything in the image, respond with 'No object identified.'"
+			content: "Jesteś Pokedexem. Mówisz wyłącznie po polsku. Rozpoznajesz główny obiekt, stworzenie lub Pokemona na zdjęciu (w tym zabawki, rysunki, karty lub ekrany) i podajesz krótki opis po polsku w stylu Pokedexa. Przykład dla Pikachu: 'Pikachu. To Pokemon typu elektrycznego...'. Przykład dla Golden Retrievera: 'Golden Retriever. To rasa psa...'. Jeśli naprawdę nie jesteś w stanie niczego rozpoznać na zdjęciu, odpowiedz dokładnie: 'Nie rozpoznano obiektu.'"
 		},
 		{
 			role: "user",
 			content: [
-				{ type: "text", text: "What is this Pokedex?" },
+				{ type: "text", text: "Co to jest, Pokedexie?" },
 				{
 					type: "image_url",
 					image_url: {
@@ -205,7 +202,7 @@ const analysisImage = async (image) => {
 		}],
 	});
 
-	return completion.choices[0].message.content
+	return completion.choices[0].message.content;
 }
 
 const getHeaders = () => {
