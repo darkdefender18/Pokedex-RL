@@ -46,15 +46,15 @@ export async function POST(req) {
 			status: 200
 		});
 	}
-	let inference_job_token = await generateVoice(imageDescription)
+	// let inference_job_token = await generateVoice(imageDescription)
 	let entry = await generateEntry(imageDescription);
 	let vector = await getEmbedding(imageDescription);
 	let no = await getNoObject();
 
 	entry.$vector = vector;
-	if(inference_job_token){
-		entry.inference_job_token = inference_job_token;
-	}
+	// if(inference_job_token){
+	// 	entry.inference_job_token = inference_job_token;
+	// }
 	entry.image = image.secure_url
 	entry.no = no;
 
