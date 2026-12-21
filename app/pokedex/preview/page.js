@@ -1,6 +1,6 @@
 "use client";
 import { StoreContext, useContext, observer } from '@/app/Mobx'
-import { useEffect, useRef, } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Chart as ChartJS,
 	RadialLinearScale,
@@ -31,6 +31,7 @@ const Pokedex = observer(() => {
   const initialized = useRef(false)
   const audioRef = useRef(null)
   const audioCtxRef = useRef(null)
+  const [showOfficial, setShowOfficial] = useState(true)
 
   const handlePlay = () => {
     if (!audioRef.current) return;
@@ -98,31 +99,43 @@ const Pokedex = observer(() => {
 		store.fetchVoice();
 	}
 	return () => {
-		// if(store.pollingVoice){
-			clearInterval(store.pollingVoice)
-		// }
+		clearInterval(store.pollingVoice)
 	}
   }, []);
 
   const type = store.capture.type.toLowerCase();
   const firstType = type.split(/[^a-zA-Z]/g)[0];
-  const typeBgLight = "bg-100-" + type.replace(/[^a-zA-Z]/g, " bg-100-");
-  const typeBg = "bg-" + type.replace(/[^a-zA-Z]/g, " bg-");
+  const hasOfficial = Boolean(store.capture.officialImage);
+  const currentImage = hasOfficial && showOfficial ? store.capture.officialImage : store.capture.image;
 
   return (
     <>
       <Header />
 		  <>
-		  <div className="poke-preview" style={{
-			backgroundImage: `url(${store.capture.image})`,
-		  }}>
-
+		  <div
+			className="poke-preview relative"
+			style={{
+				backgroundImage: `url(${currentImage})`,
+				backgroundSize: hasOfficial && showOfficial ? 'contain' : 'cover',
+				backgroundRepeat: 'no-repeat',
+				backgroundPosition: 'center',
+				backgroundColor: hasOfficial && showOfficial ? '#f3f4f6' : undefined,
+			}}
+		  >
+			{hasOfficial && (
+				<button
+					type="button"
+					onClick={() => setShowOfficial((prev) => !prev)}
+					className="absolute top-3 right-3 px-3 py-1.5 text-xs font-medium rounded-full bg-black/70 text-white backdrop-blur-sm hover:bg-black/85 transition"
+				>
+					{showOfficial ? 'Moje zdjęcie' : 'Oficjalna grafika'}
+				</button>
+			)}
 		  </div>
 		  <div className="poke-info">
 		  	<div className="title">
 			  {store.capture.object}
 			</div>
-			
 
 			<div
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-full mt-2 mb-2 font-medium bg-${firstType}`}
@@ -132,8 +145,6 @@ const Pokedex = observer(() => {
             </span>
             {store.capture.type}
             </div>
-			
-			
 
 			{store.capture.voiceUrl ? 
 			<audio
@@ -158,8 +169,6 @@ const Pokedex = observer(() => {
 			<div className="description">
 				{store.capture.description}
 			</div>
-
-			
 
 		  	<div className="stats divide-y">
 			  <div className="stat p-2">
@@ -208,7 +217,6 @@ const Pokedex = observer(() => {
 							suggestedMax: 50
 						}
 					},
-					
 				}}
 				data={{
 					label: '',
@@ -233,21 +241,17 @@ const Pokedex = observer(() => {
 						backgroundColor: 'rgba(255, 99, 132, 0.2)',
       					borderColor: 'rgba(255, 99, 132, 1)',
 						borderWidth: 1,
-						// tension: 0.1,
 					}]
 				}}
-				// {...props}
 			/>
 			</div>
 
 			<div className="flex justify-center cursor-pointer" onClick={() => store.deletePokemon(store.capture)}>
-  <img src={ButtonDelete.src} width="320" />
+				<img src={ButtonDelete.src} width="320" />
 			</div>
 
 		  </div>
-			
 		</>
-		
       <Footer />
     </>
   );
@@ -266,7 +270,5 @@ const IconSpecies = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" v
 const IconWeight = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" ><circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/></svg>
 
 const IconHeight = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" className={className} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" ><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
-
-
 
 export default Pokedex;
