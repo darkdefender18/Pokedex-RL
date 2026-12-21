@@ -61,6 +61,7 @@ export async function POST(req) {
 			entry.height = pokeData.heightCm;
 			entry.approximateWeight = `${pokeData.weightKg} kg`;
 			entry.approximateHeight = `${pokeData.heightCm} cm`;
+			entry.officialImage = pokeData.officialImage; // oficjalny artwork z PokéAPI
 		} else {
 			// Awaryjnie, gdyby PokéAPI zwróciło 404 (np. literówka w nazwie)
 			no = await getNoObject();
@@ -97,6 +98,10 @@ const fetchPokeApi = async (englishName) => {
 		const data = await res.json();
 
 		const getStat = (name) => data.stats.find((s) => s.stat.name === name)?.base_stat ?? 50;
+		const officialArt =
+			data.sprites?.other?.['official-artwork']?.front_default ||
+			data.sprites?.front_default ||
+			null;
 
 		return {
 			id: data.id,
@@ -106,6 +111,7 @@ const fetchPokeApi = async (englishName) => {
 			speed: getStat('speed'),
 			weightKg: data.weight / 10, // hektogramy -> kg
 			heightCm: data.height * 10, // decymetry -> cm
+			officialImage: officialArt,
 		};
 	} catch (err) {
 		console.error("Błąd PokéAPI:", err);
