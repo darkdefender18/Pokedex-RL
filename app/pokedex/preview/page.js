@@ -33,39 +33,54 @@ const Pokedex = observer(() => {
   const audioCtxRef = useRef(null)
 
   const handlePlay = () => {
-    if (!audioRef.current) return;
+  if (!audioRef.current) return;
 
-    if (!audioCtxRef.current) {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const source = ctx.createMediaElementSource(audioRef.current);
+  if (!audioCtxRef.current) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = ctx.createMediaElementSource(audioRef.current);
 
-      // Wycięcie basu (efekt małego głośniczka)
-      const highpass = ctx.createBiquadFilter();
-      highpass.type = "highpass";
-      highpass.frequency.value = 380;
+    // 1. Ostre wycięcie basu i góry (brzmienie małego urządzenia)
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 450;
 
-      // Lekkie przycięcie góry
-      const lowpass = ctx.createBiquadFilter();
-      lowpass.type = "lowpass";
-      lowpass.frequency.value = 3400;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 2800;
 
-      // Podbicie środka (metaliczność)
-      const mid = ctx.createBiquadFilter();
-      mid.type = "peaking";
-      mid.frequency.value = 1600;
-      mid.gain.value = 5;
+    // 2. Metaliczne podbicie środka
+    const mid = ctx.createBiquadFilter();
+    mid.type = "peaking";
+    mid.frequency.value = 1800;
+    mid.gain.value = 8;
 
-      source.connect(highpass);
-      highpass.connect(mid);
-      mid.connect(lowpass);
-      lowpass.connect(ctx.destination);
-      audioCtxRef.current = ctx;
-    }
+    // 3. Delikatny ring-modulator (efekt elektronicznego syntezatora)
+    const ringGain = ctx.createGain();
+    ringGain.gain.value = 0.7;
 
-    if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume();
-    }
-  };
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 48; // 30-70 Hz = robotyczna modulacja; wyżej = bardziej kosmicznie
+    const oscGain = ctx.createGain();
+    oscGain.gain.value = 0.35; // siła efektu elektronicznego (0.1 subtelnie, 0.6 mocno)
+    osc.connect(oscGain);
+    oscGain.connect(ringGain.gain);
+    osc.start();
+
+    // Łączymy tor audio
+    source.connect(highpass);
+    highpass.connect(mid);
+    mid.connect(lowpass);
+    lowpass.connect(ringGain);
+    ringGain.connect(ctx.destination);
+
+    audioCtxRef.current = ctx;
+  }
+
+  if (audioCtxRef.current.state === "suspended") {
+    audioCtxRef.current.resume();
+  }
+};
 
   useEffect(() => {
 	// Fix so that it doesn't run on first render
