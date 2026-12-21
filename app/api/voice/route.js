@@ -28,10 +28,13 @@ export async function POST(req) {
 
     // 1. Generujemy głos przez OpenAI TTS (model tts-1, głos onyx/alloy/echo/nova)
     const mp3 = await openai.audio.speech.create({
-      model: "tts-1",
-      voice: "onyx",
-      input: capture.description,
-    });
+  model: "gpt-4o-mini-tts",
+  voice: "alloy", // możesz też przetestować: "echo" lub "ash"
+  input: capture.description,
+  instructions:
+    "Mów wyłącznie po polsku. Brzmij jak klasyczny, kieszonkowy Pokédex (Dexter) z anime: lekko syntetyczny, chłodny, bardzo rzeczowy i precyzyjny ton encyklopedii. Równe, nieco szybsze tempo, wyraźna dykcja, minimalne emocje, krótka pauza po nazwie Pokemona.",
+  speed: 1.08,
+});
 
     const buffer = Buffer.from(await mp3.arrayBuffer());
     const base64Audio = `data:audio/mp3;base64,${buffer.toString("base64")}`;
