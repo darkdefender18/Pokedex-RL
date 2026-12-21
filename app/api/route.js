@@ -130,4 +130,4 @@ const generateEntry = async (imageDescription) => {
 	const completion = await openai.chat.completions.create({
 		messages: [
 		  {
-			role: "system
+			role: "system"
