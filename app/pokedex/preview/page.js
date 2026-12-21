@@ -240,8 +240,8 @@ const Pokedex = observer(() => {
 			/>
 			</div>
 
-			<div className="flex justify-center cursor-pointer" onClick={()=> store.deletePokemon(store.entry)}>
-				<img src={ButtonDelete.src} width="320" />
+			<div className="flex justify-center cursor-pointer" onClick={() => store.deletePokemon(store.capture)}>
+  <img src={ButtonDelete.src} width="320" />
 			</div>
 
 		  </div>
