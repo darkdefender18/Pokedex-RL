@@ -46,30 +46,33 @@ export async function POST(req) {
 	}
 
 	let entry = await generateEntry(imageDescription);
-	let vector = await getEmbedding(imageDescription);
+console.log("AI ENTRY:", {
+	object: entry.object,
+	isPokemon: entry.isPokemon,
+	englishName: entry.englishName,
+});
 
-	let no;
-	if (entry.isPokemon && entry.englishName) {
-		const pokeData = await fetchPokeApi(entry.englishName);
-		if (pokeData) {
-			no = pokeData.id; // prawdziwy numer z Pokédexa (1–1999)
-			entry.hp = pokeData.hp;
-			entry.attack = pokeData.attack;
-			entry.defense = pokeData.defense;
-			entry.speed = pokeData.speed;
-			entry.weight = pokeData.weightKg;
-			entry.height = pokeData.heightCm;
-			entry.approximateWeight = `${pokeData.weightKg} kg`;
-			entry.approximateHeight = `${pokeData.heightCm} cm`;
-			entry.officialImage = pokeData.officialImage; // oficjalny artwork z PokéAPI
-		} else {
-			// Awaryjnie, gdyby PokéAPI zwróciło 404 (np. literówka w nazwie)
-			no = await getNoObject();
-		}
+let no;
+if (entry.isPokemon && entry.englishName) {
+	const pokeData = await fetchPokeApi(entry.englishName);
+	console.log("POKEAPI RESULT:", pokeData);
+	if (pokeData) {
+		no = pokeData.id;
+		entry.hp = pokeData.hp;
+		entry.attack = pokeData.attack;
+		entry.defense = pokeData.defense;
+		entry.speed = pokeData.speed;
+		entry.weight = pokeData.weightKg;
+		entry.height = pokeData.heightCm;
+		entry.approximateWeight = `${pokeData.weightKg} kg`;
+		entry.approximateHeight = `${pokeData.heightCm} cm`;
+		entry.officialImage = pokeData.officialImage;
 	} else {
-		// Zwykły przedmiot / zwierzę / człowiek -> numerki od 2000 wzwyż
 		no = await getNoObject();
 	}
+} else {
+	no = await getNoObject();
+}
 
 	entry.$vector = vector;
 	entry.image = image.secure_url;
