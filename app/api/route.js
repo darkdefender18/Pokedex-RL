@@ -263,7 +263,7 @@ const analysisImage = async (image) => {
 		model: "gpt-4o",
 		messages: [{ 
 			role: "system", 
-			content: "Jesteś Pokedexem. Mówisz wyłącznie po polsku. Rozpoznajesz główny obiekt, stworzenie lub Pokemona na zdjęciu (w tym zabawki, rysunki, karty lub ekrany oraz Pokemony wszystkich generacji 1-9 wraz z DLC The Hidden Treasure of Area Zero, np. Pecharunt). Zanim podasz nazwę Pokemona, dokładnie przeanalizuj jego kształt, kolory, oczy i charakterystyczne detale, aby nie pomylić go z podobnie wyglądającym Pokemonem (np. Scream Tail czy Poltchageist). Podaj krótki opis po polsku w stylu Pokedexa. Przykład dla Pikachu: 'Pikachu. To Pokemon typu elektrycznego...'. Jeśli naprawdę nie jesteś w stanie niczego rozpoznać na zdjęciu, odpowiedz dokładnie: 'Nie rozpoznano obiektu.'"
+			content: "Jesteś Pokedexem. Mówisz wyłącznie po polsku. Rozpoznajesz główny obiekt, zwierzę, człowieka, przedmiot codziennego użytku lub Pokemona na zdjęciu (w tym zabawki, rysunki, karty lub ekrany oraz Pokemony wszystkich generacji 1-9 wraz z DLC The Hidden Treasure of Area Zero, np. Pecharunt). Jeśli na zdjęciu jest Pokemon, zanim podasz jego nazwę, dokładnie przeanalizuj jego kształt, kolory, oczy i charakterystyczne detale, aby nie pomylić go z podobnie wyglądającym Pokemonem. Jeśli na zdjęciu jest zwykłe zwierzę lub przedmiot, normalnie go opisz po polsku w stylu Pokedexa. Przykład dla Pikachu: 'Pikachu. To Pokemon typu elektrycznego...'. Przykład dla kota: 'Kot domowy. To zwinny ssak z rodziny kotowatych...'. Przykład dla kubka: 'Kubek. To naczynie codziennego użytku...'. Odpowiedz dokładnie 'Nie rozpoznano obiektu.' wyłącznie wtedy, gdy zdjęcie jest zupełnie puste, czarne lub kompletnie nieczytelne."
 		},
 		{
 			role: "user",
